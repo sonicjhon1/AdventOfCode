@@ -156,7 +156,7 @@ impl Part1<'_> {
 
                 if [square.top_right, square.bottom_left, square.bottom_right]
                     .into_iter()
-                    .all(|position| self.forest.get(position) == Some(&Point::Tree))
+                    .all(|position| self.forest.get(&position) == Some(&Point::Tree))
                 {
                     square_count += 1;
                     debug!("squares ({square_count})")
@@ -207,7 +207,7 @@ impl Part2<'_> {
 
                     if [square.top_right, square.bottom_left, square.bottom_right]
                         .into_iter()
-                        .all(|position| self.forest.get(position) == Some(&Point::Tree))
+                        .all(|position| self.forest.get(&position) == Some(&Point::Tree))
                     {
                         square_count += 1;
                         debug!("squares ({square_count})")

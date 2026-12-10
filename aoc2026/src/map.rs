@@ -8,9 +8,15 @@ pub struct GridMap<T> {
 }
 
 impl<T> GridMap<T> {
-    pub fn get(&self, (position_x, position_y): (usize, usize)) -> Option<&T> {
+    pub fn get(&self, (position_x, position_y): &(usize, usize)) -> Option<&T> {
         self.tiles.get(position_x + (position_y * self.width))
     }
+
+    pub fn get_mut(&mut self, (position_x, position_y): &(usize, usize)) -> Option<&mut T> {
+        self.tiles.get_mut(position_x + (position_y * self.width))
+    }
+
+    pub fn rows(&self) -> std::slice::Chunks<'_, T> { self.tiles.chunks(self.width) }
 
     pub const fn index_to_local_position(&self, index: usize) -> (usize, usize) {
         (index % self.width, index / self.width)
