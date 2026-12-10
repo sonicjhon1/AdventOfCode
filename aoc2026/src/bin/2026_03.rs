@@ -1,6 +1,6 @@
 use aoc2026::prelude::*;
 use core::str::FromStr;
-use derive_more::Display;
+use derive_more::{Deref, DerefMut, Display};
 
 const INPUT: &str = include_str!("2026_03_input.txt");
 
@@ -30,7 +30,7 @@ impl Solution {
             part_2: 0,
         };
 
-        let forest = GridMap::try_from(text_input)?;
+        let forest = Forest::try_from(text_input)?;
         debug!("forest: ({forest:#?})");
 
         solution.part_1 = Part1 { forest: &forest }.solve();
@@ -62,38 +62,24 @@ impl TryFrom<char> for Point {
     }
 }
 
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-pub struct GridMap<T> {
-    pub width: usize,
-    pub height: usize,
-    pub tiles: Vec<T>,
-}
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Deref, DerefMut)]
+pub struct Forest(GridMap<Point>);
 
-impl<T> GridMap<T> {
-    pub fn get(&self, (position_x, position_y): (usize, usize)) -> Option<&T> {
-        self.tiles.get(position_x + (position_y * self.width))
-    }
-
-    pub const fn index_to_local_position(&self, index: usize) -> (usize, usize) {
-        (index % self.width, index / self.width)
-    }
-}
-
-impl TryFrom<&str> for GridMap<Point> {
+impl TryFrom<&str> for Forest {
     type Error = Report;
 
     fn try_from(value: &str) -> Result<Self, Self::Error> { Self::from_str(value) }
 }
 
-impl FromStr for GridMap<Point> {
+impl FromStr for Forest {
     type Err = Report;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let mut grid = Self {
+        let mut grid = Self(GridMap {
             width: 0,
             height: 0,
             tiles: Vec::with_capacity(value.len()),
-        };
+        });
 
         for line in value.lines() {
             if line.is_empty() {
@@ -188,13 +174,9 @@ impl Part1<'_> {
                     "position_x ({position_x_tl}); position_y ({position_y_tl}); length_maximum ({length_maximum}); length ({length}); square ({square:?})"
                 );
 
-                if [
-                    square.top_right,
-                    square.bottom_left,
-                    square.bottom_right,
-                ]
-                .into_iter()
-                .all(|position| self.forest.get(position) == Some(&Point::Tree))
+                if [square.top_right, square.bottom_left, square.bottom_right]
+                    .into_iter()
+                    .all(|position| self.forest.get(position) == Some(&Point::Tree))
                 {
                     square_count += 1;
                     debug!("squares ({square_count})")
@@ -243,13 +225,9 @@ impl Part2<'_> {
                         "position_x ({position_x_tl}); position_y ({position_y_tl}); length ({length}); rotation_offset ({rotation_offset}); square ({square:?})"
                     );
 
-                    if [
-                        square.top_right,
-                        square.bottom_left,
-                        square.bottom_right,
-                    ]
-                    .into_iter()
-                    .all(|position| self.forest.get(position) == Some(&Point::Tree))
+                    if [square.top_right, square.bottom_left, square.bottom_right]
+                        .into_iter()
+                        .all(|position| self.forest.get(position) == Some(&Point::Tree))
                     {
                         square_count += 1;
                         debug!("squares ({square_count})")
@@ -365,7 +343,7 @@ fn part_1() -> Result<(), Report> {
     init_tracing_debug();
 
     for (input, input_expects) in INPUT_TESTS {
-        let forest = GridMap::try_from(*input)?;
+        let forest = Forest::try_from(*input)?;
 
         assert_eq!(Part1 { forest: &forest }.solve(), *input_expects);
     }
@@ -469,7 +447,7 @@ fn part_2() -> Result<(), Report> {
     init_tracing_debug();
 
     for (input, input_expects) in INPUT_TESTS {
-        let forest = GridMap::try_from(*input)?;
+        let forest = Forest::try_from(*input)?;
 
         assert_eq!(Part2 { forest: &forest }.solve(), *input_expects);
     }

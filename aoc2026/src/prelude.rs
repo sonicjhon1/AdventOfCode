@@ -1,1 +1,1 @@
-pub use crate::{array::*, error::*, rootcause::*, tracing::*};
+pub use crate::{array::*, error::*, map::*, rootcause::*, tracing::*};
