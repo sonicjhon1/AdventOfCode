@@ -75,11 +75,11 @@ impl FromStr for Forest {
     type Err = Report;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let mut grid = Self(GridMap {
+        let mut grid = GridMap {
             width: 0,
             height: 0,
             tiles: Vec::with_capacity(value.len()),
-        });
+        };
 
         for line in value.lines() {
             if line.is_empty() {
@@ -95,7 +95,7 @@ impl FromStr for Forest {
 
         grid.width = grid.tiles.len() / grid.height;
 
-        return Ok(grid);
+        return Ok(Self(grid));
     }
 }
 
