@@ -31,16 +31,18 @@ impl Solution {
             part_2: 0,
         };
 
+        let barcodes = text_input
+            .lines()
+            .map(Barcode::try_from)
+            .collect::<Result<Vec<_>, Report>>()?;
+
         solution.part_1 = Part1 {
-            barcodes: &text_input
-                .lines()
-                .map(Barcode::try_from)
-                .collect::<Result<Vec<_>, Report>>()?,
+            barcodes: &barcodes,
         }
         .solve();
 
         solution.part_2 = Part2 {
-            barcode: &Barcode::try_from(text_input.replace('\n', ""))?,
+            barcode: &Barcode(barcodes.into_iter().flat_map(|b| b.0).collect()),
         }
         .solve();
 
@@ -223,7 +225,15 @@ b?g??
     for (input, input_expects) in INPUT_TESTS {
         assert_eq!(
             Part2 {
-                barcode: &Barcode::try_from(input.replace('\n', ""))?
+                barcode: &Barcode(
+                    input
+                        .lines()
+                        .map(Barcode::try_from)
+                        .collect::<Result<Vec<_>, Report>>()?
+                        .into_iter()
+                        .flat_map(|b| b.0)
+                        .collect()
+                )
             }
             .solve(),
             *input_expects
