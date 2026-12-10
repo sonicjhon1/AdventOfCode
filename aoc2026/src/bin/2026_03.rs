@@ -75,27 +75,7 @@ impl FromStr for Forest {
     type Err = Report;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let mut grid = GridMap {
-            width: 0,
-            height: 0,
-            tiles: Vec::with_capacity(value.len()),
-        };
-
-        for line in value.lines() {
-            if line.is_empty() {
-                continue;
-            }
-
-            grid.height += 1;
-
-            for char in line.chars() {
-                grid.tiles.push(Point::try_from(char)?);
-            }
-        }
-
-        grid.width = grid.tiles.len() / grid.height;
-
-        return Ok(Self(grid));
+        return Ok(Self(GridMap::try_from_input(value)?));
     }
 }
 
