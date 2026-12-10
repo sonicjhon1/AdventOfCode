@@ -16,7 +16,9 @@ fn main() -> Result<(), Report> {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash, Display)]
 #[display("Solution: [part_1: ({part_1}), part_2: ({part_2})]")]
 pub struct Solution {
+    /// Minimum instructions needed to replicate the Barcodes
     pub part_1: u64,
+    /// Minimum instructions needed to replicate the Barcode (concatenated)
     pub part_2: u64,
 }
 
