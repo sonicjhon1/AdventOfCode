@@ -137,7 +137,7 @@ struct Part1<'p> {
 impl Part1<'_> {
     fn solve(self) -> u64 {
         debug!("{self:#?}");
-        debug!("Mainboard Grid ({})", self.mainboard.to_string_grid());
+        debug!("Mainboard Grid ({})", self.mainboard.0);
 
         let mut mainboard_repaired = self.mainboard.clone();
 
@@ -166,10 +166,7 @@ impl Part1<'_> {
             for tile in row.iter() {}
         }
 
-        debug!(
-            "Mainboard Grid Repaired ({})",
-            mainboard_repaired.to_string_grid()
-        );
+        debug!("Mainboard Grid Repaired ({})", mainboard_repaired.0);
 
         mainboard_repaired.microseconds()
     }

@@ -16,6 +16,12 @@ impl<T> GridMap<T> {
         self.tiles.get_mut(position_x + (position_y * self.width))
     }
 
+    pub fn update(&mut self, position: &(usize, usize), new_value: T) -> Option<()> {
+        *self.get_mut(position)? = new_value;
+
+        Some(())
+    }
+
     pub fn rows(&self) -> std::slice::Chunks<'_, T> { self.tiles.chunks(self.width) }
 
     pub const fn index_to_local_position(&self, index: usize) -> (usize, usize) {
@@ -52,19 +58,24 @@ where
     }
 }
 
-impl<T: Display> GridMap<T> {
-    pub fn to_string_grid(&self) -> String {
-        let mut buffer = String::with_capacity(self.width * self.height);
+impl<T: Display> Display for GridMap<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let cells = self
+            .tiles
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>();
+        let width = cells.iter().map(|c| c.chars().count()).max().unwrap_or(0);
 
-        self.tiles.chunks(self.width).for_each(|line| {
-            buffer.push('\n');
-            line.iter().for_each(|tile| {
-                buffer.push_str(&tile.to_string());
-            })
-        });
+        for row in cells.chunks(self.width.max(1)) {
+            f.write_str("\n")?;
+            for (x, cell) in row.iter().enumerate() {
+                let sep = if x == 0 { "" } else { " " };
+                write!(f, "{sep}{cell:>width$}")?;
+            }
+        }
 
-        buffer.push('\n');
-        buffer
+        f.write_str("\n")
     }
 }
 
