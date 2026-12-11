@@ -1,6 +1,7 @@
 use aoc2026::prelude::*;
 use core::str::FromStr;
 use derive_more::{Deref, DerefMut, Display};
+use glam::USizeVec2;
 
 const INPUT: &str = include_str!("2026_09_input.txt");
 
@@ -142,11 +143,26 @@ impl Part1<'_> {
         let mut mainboard_repaired = self.mainboard.clone();
 
         [
-            ((0, 0), Tile::TraceCornerBR),
-            ((mainboard_repaired.width - 1, 0), Tile::TraceCornerBL),
-            ((0, mainboard_repaired.height - 1), Tile::TraceCornerTR),
+            (USizeVec2 { x: 0, y: 0 }, Tile::TraceCornerBR),
             (
-                (mainboard_repaired.width - 1, mainboard_repaired.height - 1),
+                USizeVec2 {
+                    x: mainboard_repaired.width - 1,
+                    y: 0,
+                },
+                Tile::TraceCornerBL,
+            ),
+            (
+                USizeVec2 {
+                    x: 0,
+                    y: mainboard_repaired.height - 1,
+                },
+                Tile::TraceCornerTR,
+            ),
+            (
+                USizeVec2 {
+                    x: mainboard_repaired.width - 1,
+                    y: mainboard_repaired.height - 1,
+                },
                 Tile::TraceCornerTL,
             ),
         ]

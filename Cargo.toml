@@ -13,6 +13,7 @@ repository = "https://github.com/sonicjhon1/AdventOfCode"
 # Common deps
 dashmap = { version = "6.2.1", features = ["inline", "rayon"] }
 derive_more = { version = "2.1", features = ["full"] }
+glam = "0.34"
 itertools = { version = "0.15" }
 parking_lot = { version = "0.13", features = ["nightly"] }
 rayon = { version = "1.12" }

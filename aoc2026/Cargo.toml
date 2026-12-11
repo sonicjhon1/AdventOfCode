@@ -8,6 +8,7 @@ repository.workspace = true
 [dependencies]
 dashmap = { workspace = true }
 derive_more = { workspace = true }
+glam = { workspace = true }
 itertools = { workspace = true }
 parking_lot = { workspace = true }
 rayon = { workspace = true }

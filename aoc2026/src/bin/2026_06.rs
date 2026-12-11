@@ -1,6 +1,7 @@
 use aoc2026::prelude::*;
 use core::str::FromStr;
 use derive_more::{Deref, DerefMut, Display};
+use glam::{ISizeVec2, USizeVec2};
 use rootcause::option_ext::OptionExt;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -14,11 +15,11 @@ fn main() -> Result<(), Report> {
     Ok(())
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash, Display)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, Display)]
 #[display("Solution: [part_1: ({part_1}), part_2: ({part_2:?})]")]
 pub struct Solution {
     pub part_1: u64,
-    pub part_2: (i64, i64),
+    pub part_2: ISizeVec2,
 }
 
 impl Solution {
@@ -27,7 +28,7 @@ impl Solution {
 
         let mut solution = Self {
             part_1: 0,
-            part_2: (0, 0),
+            part_2: ISizeVec2::default(),
         };
 
         let buttons = LightGraph::from_str(text_input)?;
@@ -40,9 +41,9 @@ impl Solution {
         solution.part_2 = Part2 {
             lightning_system: &buttons,
             predefined_lights: HashMap::from([
-                (LightId(1), (47, 30)),
-                (LightId(2), (29, 59)),
-                (LightId(3), (56, 35)),
+                (LightId(1), USizeVec2 { x: 47, y: 30 }),
+                (LightId(2), USizeVec2 { x: 29, y: 59 }),
+                (LightId(3), USizeVec2 { x: 56, y: 35 }),
             ]),
             target_id: LightId(2026),
         }
@@ -186,12 +187,12 @@ impl Part1<'_> {
 #[derive(Debug)]
 struct Part2<'i> {
     lightning_system: &'i LightGraph,
-    predefined_lights: HashMap<LightId, (u64, u64)>,
+    predefined_lights: HashMap<LightId, USizeVec2>,
     target_id: LightId,
 }
 
 impl Part2<'_> {
-    fn solve(self) -> (i64, i64) {
+    fn solve(self) -> ISizeVec2 {
         debug!("{self:#?}");
 
         let length = self.lightning_system.graph.len().isqrt();
@@ -206,10 +207,27 @@ impl Part2<'_> {
         {
             for position_y in 0..grid.height {
                 for position_x in 0..grid.width {
-                    let left_id = (position_x > 0)
-                        .then(|| *grid.get(&(position_x - 1, position_y)).expect("placed"));
-                    let top_id = (position_y > 0)
-                        .then(|| *grid.get(&(position_x, position_y - 1)).expect("placed"));
+                    let position = USizeVec2 {
+                        x: position_x,
+                        y: position_y,
+                    };
+
+                    let left_id = (position_x > 0).then(|| {
+                        *grid
+                            .get(&USizeVec2 {
+                                x: position_x - 1,
+                                y: position_y,
+                            })
+                            .expect("placed")
+                    });
+                    let top_id = (position_y > 0).then(|| {
+                        *grid
+                            .get(&USizeVec2 {
+                                x: position_x,
+                                y: position_y - 1,
+                            })
+                            .expect("placed")
+                    });
 
                     let current_id = match (left_id, top_id) {
                         // Top Left (Corner)
@@ -242,8 +260,8 @@ impl Part2<'_> {
                     }
                     .expect("input is a square grid");
 
-                    positions.insert(current_id, (position_x, position_y));
-                    grid.update(&(position_x, position_y), *current_id)
+                    positions.insert(current_id, position);
+                    grid.update(&position, *current_id)
                         .expect("All light should have been initialized as 0");
 
                     debug!(
@@ -259,46 +277,32 @@ impl Part2<'_> {
             let locals = self
                 .predefined_lights
                 .keys()
-                .map(|id| {
-                    let (x, y) = positions[&id];
-                    (x as i64, y as i64)
-                })
+                .map(|id| ISizeVec2::try_from(positions[&id]).expect("Position should fit isize"))
                 .collect::<Vec<_>>();
 
             let worlds = self
                 .predefined_lights
                 .values()
-                .map(|(world_x, world_y)| (*world_x as i64, *world_y as i64))
+                .map(|position| ISizeVec2::try_from(*position).expect("Position should fit isize"))
                 .collect::<Vec<_>>();
 
-            let subtract = |a: (i64, i64), b: (i64, i64)| (a.0 - b.0, a.1 - b.1);
-            let (u, v) = (
-                subtract(locals[1], locals[0]),
-                subtract(locals[2], locals[0]),
-            );
-            let (s, t) = (
-                subtract(worlds[1], worlds[0]),
-                subtract(worlds[2], worlds[0]),
-            );
+            let p = ISizeVec2::try_from(positions[&self.target_id])
+                .expect("Position should fit isize")
+                - locals[0];
 
-            let p = subtract(
-                {
-                    let (x, y) = positions[&self.target_id];
-                    (x as i64, y as i64)
-                },
-                locals[0],
-            );
+            let (u, v) = (locals[1] - locals[0], locals[2] - locals[0]);
+            let (s, t) = (worlds[1] - worlds[0], worlds[2] - worlds[0]);
 
-            let det = u.0 * v.1 - u.1 * v.0;
-            let a = (s.0 * v.1 - t.0 * u.1) / det;
-            let b = (t.0 * u.0 - s.0 * v.0) / det;
-            let c = (s.1 * v.1 - t.1 * u.1) / det;
-            let d = (t.1 * u.0 - s.1 * v.0) / det;
+            let det = u.x * v.y - u.y * v.x;
+            let a = (s.x * v.y - t.x * u.y) / det;
+            let b = (t.x * u.x - s.x * v.x) / det;
+            let c = (s.y * v.y - t.y * u.y) / det;
+            let d = (t.y * u.x - s.y * v.x) / det;
 
-            return (
-                worlds[0].0 + a * p.0 + b * p.1,
-                worlds[0].1 + c * p.0 + d * p.1,
-            );
+            return ISizeVec2 {
+                x: worlds[0].x + a * p.x + b * p.y,
+                y: worlds[0].y + c * p.x + d * p.y,
+            };
         }
     }
 }
@@ -367,7 +371,7 @@ fn part_1() -> Result<(), Report> {
 
 #[test]
 fn part_2() -> Result<(), Report> {
-    const INPUT_TESTS: &[(&str, [(LightId, (u64, u64)); 3], LightId, (i64, i64))] = &[(
+    const INPUT_TESTS: &[(&str, [(LightId, USizeVec2); 3], LightId, ISizeVec2)] = &[(
         "
 7-8
 6-9,8
@@ -378,12 +382,12 @@ fn part_2() -> Result<(), Report> {
 8-3
 ",
         [
-            (LightId(1), (11, 20)),
-            (LightId(2), (10, 22)),
-            (LightId(3), (12, 20)),
+            (LightId(1), USizeVec2 { x: 11, y: 20 }),
+            (LightId(2), USizeVec2 { x: 10, y: 22 }),
+            (LightId(3), USizeVec2 { x: 12, y: 20 }),
         ],
         LightId(7),
-        (12, 22),
+        ISizeVec2 { x: 12, y: 22 },
     )];
 
     init_tracing_debug();

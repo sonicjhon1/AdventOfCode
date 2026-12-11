@@ -1,6 +1,7 @@
 use aoc2026::prelude::*;
 use core::str::FromStr;
 use derive_more::{Deref, DerefMut, Display};
+use glam::USizeVec2;
 
 const INPUT: &str = include_str!("2026_03_input.txt");
 
@@ -81,20 +82,32 @@ impl FromStr for Forest {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Square {
-    pub top_left: (usize, usize),
-    pub top_right: (usize, usize),
-    pub bottom_left: (usize, usize),
-    pub bottom_right: (usize, usize),
+    pub top_left: USizeVec2,
+    pub top_right: USizeVec2,
+    pub bottom_left: USizeVec2,
+    pub bottom_right: USizeVec2,
 }
 
 impl Square {
     /// Creates an axis-aligned square.
-    pub const fn from_top_left((top_left_x, top_left_y): (usize, usize), size: usize) -> Self {
+    pub const fn from_top_left(top_left: USizeVec2, size: usize) -> Self {
         Self {
-            top_left: (top_left_x, top_left_y),
-            top_right: (top_left_x + size, top_left_y),
-            bottom_left: (top_left_x, top_left_y + size),
-            bottom_right: (top_left_x + size, top_left_y + size),
+            top_left: USizeVec2 {
+                x: top_left.x,
+                y: top_left.y,
+            },
+            top_right: USizeVec2 {
+                x: top_left.x + size,
+                y: top_left.y,
+            },
+            bottom_left: USizeVec2 {
+                x: top_left.x,
+                y: top_left.y + size,
+            },
+            bottom_right: USizeVec2 {
+                x: top_left.x + size,
+                y: top_left.y + size,
+            },
         }
     }
 
@@ -105,19 +118,22 @@ impl Square {
         distance_y: usize,
     ) -> Self {
         Self {
-            top_left: (diagonal_top_left_x, diagonal_top_left_y),
-            top_right: (
-                diagonal_top_left_x + distance_x,
-                diagonal_top_left_y + distance_y,
-            ),
-            bottom_left: (
-                diagonal_top_left_x - distance_y,
-                diagonal_top_left_y + distance_x,
-            ),
-            bottom_right: (
-                diagonal_top_left_x + distance_x - distance_y,
-                diagonal_top_left_y + distance_y + distance_x,
-            ),
+            top_left: USizeVec2 {
+                x: diagonal_top_left_x,
+                y: diagonal_top_left_y,
+            },
+            top_right: USizeVec2 {
+                x: diagonal_top_left_x + distance_x,
+                y: diagonal_top_left_y + distance_y,
+            },
+            bottom_left: USizeVec2 {
+                x: diagonal_top_left_x - distance_y,
+                y: diagonal_top_left_y + distance_x,
+            },
+            bottom_right: USizeVec2 {
+                x: diagonal_top_left_x + distance_x - distance_y,
+                y: diagonal_top_left_y + distance_y + distance_x,
+            },
         }
     }
 }
@@ -142,16 +158,16 @@ impl Part1<'_> {
         {
             debug!("point_i ({point_i}); point ({point:?})");
 
-            let (position_x_tl, position_y_tl) = self.forest.index_to_local_position(point_i);
+            let position_tl = self.forest.index_to_local_position(point_i);
 
             let length_maximum =
-                (self.forest.width - position_x_tl).min(self.forest.height - position_y_tl);
+                (self.forest.width - position_tl.x).min(self.forest.height - position_tl.y);
 
             for length in 1..length_maximum {
-                let square = Square::from_top_left((position_x_tl, position_y_tl), length);
+                let square = Square::from_top_left(position_tl, length);
 
                 debug!(
-                    "position_x ({position_x_tl}); position_y ({position_y_tl}); length_maximum ({length_maximum}); length ({length}); square ({square:?})"
+                    "position_tl ({position_tl}); length_maximum ({length_maximum}); length ({length}); square ({square:?})"
                 );
 
                 if [square.top_right, square.bottom_left, square.bottom_right]
@@ -188,21 +204,21 @@ impl Part2<'_> {
         {
             debug!("point_i ({point_i}); point ({point:?})");
 
-            let (position_x_tl, position_y_tl) = self.forest.index_to_local_position(point_i);
+            let position_tl = self.forest.index_to_local_position(point_i);
 
             let length_maximum =
-                (self.forest.width - position_x_tl).min(self.forest.height - position_y_tl);
+                (self.forest.width - position_tl.x).min(self.forest.height - position_tl.y);
 
             for length in 1..length_maximum {
-                for rotation_offset in 0..=position_x_tl {
+                for rotation_offset in 0..=position_tl.x {
                     let square = Square::from_diagonal(
-                        (position_x_tl, position_y_tl),
+                        (position_tl.x, position_tl.y),
                         length,
                         rotation_offset,
                     );
 
                     debug!(
-                        "position_x ({position_x_tl}); position_y ({position_y_tl}); length ({length}); rotation_offset ({rotation_offset}); square ({square:?})"
+                        "position_tl ({position_tl}); length ({length}); rotation_offset ({rotation_offset}); square ({square:?})"
                     );
 
                     if [square.top_right, square.bottom_left, square.bottom_right]

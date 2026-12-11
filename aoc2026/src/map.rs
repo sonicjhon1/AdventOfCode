@@ -1,3 +1,4 @@
+use glam::USizeVec2;
 use std::fmt::Display;
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -8,15 +9,15 @@ pub struct GridMap<T> {
 }
 
 impl<T> GridMap<T> {
-    pub fn get(&self, (position_x, position_y): &(usize, usize)) -> Option<&T> {
-        self.tiles.get(position_x + (position_y * self.width))
+    pub fn get(&self, position: &USizeVec2) -> Option<&T> {
+        self.tiles.get(position.x + (position.y * self.width))
     }
 
-    pub fn get_mut(&mut self, (position_x, position_y): &(usize, usize)) -> Option<&mut T> {
-        self.tiles.get_mut(position_x + (position_y * self.width))
+    pub fn get_mut(&mut self, position: &USizeVec2) -> Option<&mut T> {
+        self.tiles.get_mut(position.x + (position.y * self.width))
     }
 
-    pub fn update(&mut self, position: &(usize, usize), new_value: T) -> Option<()> {
+    pub fn update(&mut self, position: &USizeVec2, new_value: T) -> Option<()> {
         *self.get_mut(position)? = new_value;
 
         Some(())
@@ -24,8 +25,11 @@ impl<T> GridMap<T> {
 
     pub fn rows(&self) -> std::slice::Chunks<'_, T> { self.tiles.chunks(self.width) }
 
-    pub const fn index_to_local_position(&self, index: usize) -> (usize, usize) {
-        (index % self.width, index / self.width)
+    pub const fn index_to_local_position(&self, index: usize) -> USizeVec2 {
+        USizeVec2 {
+            x: index % self.width,
+            y: index / self.width,
+        }
     }
 }
 
